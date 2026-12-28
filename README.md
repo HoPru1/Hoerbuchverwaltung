@@ -1,0 +1,28 @@
+# Hoerbuchverwaltung
+
+iOS-App (SwiftUI, SwiftData, ab iOS 18) für iPhone und iPad zur Verwaltung von Hörbüchern.
+Sie hat denselben Aufbau wie die App DigitalSpiele.
+
+- `Hoerbuchverwaltung.xcodeproj` in Xcode öffnen, Simulator oder iPhone wählen, Start.
+- Vor dem ersten Start auf dem eigenen iPhone in Xcode unter „Signing & Capabilities“ das eigene Team wählen.
+- Mit kostenlosem Apple-Account läuft die App auf dem eigenen iPhone 7 Tage, danach erneut aus Xcode starten.
+  Die Daten bleiben erhalten, solange die App nicht gelöscht wird.
+- Tests: in Xcode mit ⌘U.
+
+## Hörbücher
+
+- Angaben: Autor, Titel, Serie, Kategorie, Quelle, „Gelesen am“, Tags, Bild und Notizen. Nur der Titel ist Pflicht.
+- Ein Hörbuch kann mehrere Quellen haben. Vorgegeben sind Audible und Lokale Datei.
+  Die Liste lässt sich unter „Einstellungen“ → „Quellen“ ändern.
+- Nach Quellen gruppiert steht ein Hörbuch in jeder passenden Gruppe.
+
+## Import und Export
+
+- Liste aus Numbers übernehmen: in Numbers „Ablage“ → „Exportieren“ → „CSV“, die Datei in iCloud Drive sichern
+  und in der App unter „Einstellungen“ → „Importieren“ auswählen. Die Spalten lassen sich dort zuordnen.
+- Export mit Bildern: ZIP mit `Hoerbuecher.csv`, `Notizen.csv`, dem Ordner `Bilder` und dem Hintergrundbild.
+- CSV-Spalten: Autor, Titel, Serie, Kategorie, Quelle, Gelesen am, Tags, in der ZIP-Datei auch Bild.
+  Reihenfolge und Trennzeichen sind egal. Mehrere Quellen oder Tags stehen durch Komma getrennt in einer Zelle.
+- Unbekannte Quellen und Tags aus der Datei werden neu angelegt.
+- Beim Abgleichen zählen Titel und Autor. Fehlt der Autor in der Datei oder in der App, zählt nur der Titel.
+  Leere Zellen ändern nichts, gelöscht wird nichts.

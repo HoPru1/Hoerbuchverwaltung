@@ -1,0 +1,23 @@
+name: Tests
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: App bauen und im Simulator testen
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          device=$(xcrun simctl list devices available -j \
+            | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone"))] | last | .udid')
+          xcodebuild test -project Hoerbuchverwaltung.xcodeproj -scheme Hoerbuchverwaltung \
+            -destination "id=$device" CODE_SIGNING_ALLOWED=NO | grep -v '^    '
