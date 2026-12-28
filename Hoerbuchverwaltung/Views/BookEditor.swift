@@ -67,6 +67,9 @@ struct BookEditor: View {
                         Text("Leer").tag(ListeningStatus?.none)
                     }
                     .pickerStyle(.segmented)
+                    .onChange(of: status) { _, new in
+                        if new == .heard && readDate == nil { readDate = .now }
+                    }
                     if status == .heard { readDateRow }
                 }
                 if book != nil {

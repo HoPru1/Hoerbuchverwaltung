@@ -55,6 +55,16 @@ extension Book {
         }
     }
 
+    /// Für das Umstellen von Hand: „gehört“ trägt das heutige Datum ein, wenn noch keines da ist.
+    /// Der Import setzt nur `status`, denn dort ist das Datum unbekannt.
+    func switchStatus(to newStatus: ListeningStatus) {
+        status = newStatus
+        if newStatus == .heard && readDate == nil { readDate = Calendar.current.startOfDay(for: .now) }
+    }
+
+    /// Ein älteres Datum soll nicht durch Wischen verloren gehen. Das heutige darf weg, damit sich ein Versehen zurücknehmen lässt.
+    var canSwitchStatusQuickly: Bool { readDate.map(Calendar.current.isDateInToday) ?? true }
+
     var sortedTags: [Tag] { (tags ?? []).sortedByName() }
     var sortedSources: [BookSource] { (sources ?? []).sortedByName() }
     var tagNames: [String] { sortedTags.map(\.name) }
