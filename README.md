@@ -12,9 +12,10 @@ Sie hat denselben Aufbau wie die App DigitalSpiele.
 ## Hörbücher
 
 - Angaben: Autor, Titel, Serie, Kategorie, Quelle, Status, „Gelesen am“, Tags, Bild und Notizen. Nur der Titel ist Pflicht.
-- Der Status ist „gehört“ oder „zu hören“. Ein Datum bei „Gelesen am“ heißt immer „gehört“;
-  der Wechsel auf „zu hören“ entfernt es.
+- Der Status ist „gehört“, „zu hören“ oder leer. Ein Datum bei „Gelesen am“ heißt immer „gehört“;
+  der Wechsel auf „zu hören“ oder „leer“ entfernt es.
 - Die Seite „Fortschritt“ zeigt die gehörten und die zu hörenden Hörbücher in zwei Listen.
+  Hörbücher ohne Status stehen in keiner davon.
   Nach links wischen ändert dort den Status; mit Datum geht das nur unter „Bearbeiten“.
 - Ein Hörbuch kann mehrere Quellen haben. Vorgegeben sind Audible und Lokale Datei.
   Die Liste lässt sich unter „Einstellungen“ → „Quellen“ ändern.

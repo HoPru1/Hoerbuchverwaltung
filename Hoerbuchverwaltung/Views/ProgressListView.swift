@@ -2,6 +2,7 @@ import SwiftData
 import SwiftUI
 
 /// Seite „Fortschritt“: die gehörten und die zu hörenden Hörbücher in zwei Listen.
+/// Hörbücher ohne Status stehen in keiner davon, nur ihre Anzahl wird genannt.
 struct ProgressListView: View {
     @Environment(\.modelContext) private var context
     @Query private var books: [Book]
@@ -13,19 +14,23 @@ struct ProgressListView: View {
 
     var body: some View {
         let heardCount = books.count { $0.status == .heard }
+        let toHearCount = books.count { $0.status == .toHear }
+        let withoutStatus = books.count - heardCount - toHearCount
         let shown = BookFilter(searchText: searchText).apply(to: books.filter { $0.status == status })
             .grouped(by: nil).flatMap(\.books)
         NavigationStack(path: $path) {
             ThemedList {
                 Section {
-                    ProgressView(value: Double(heardCount), total: Double(max(books.count, 1))) {
-                        Text("\(heardCount) von \(books.count) gehört")
+                    ProgressView(value: Double(heardCount), total: Double(max(heardCount + toHearCount, 1))) {
+                        Text("\(heardCount) von \(heardCount + toHearCount) gehört")
                     }
                     Picker("Status", selection: $status) {
                         Text("Gehört (\(heardCount))").tag(ListeningStatus.heard)
-                        Text("Zu hören (\(books.count - heardCount))").tag(ListeningStatus.toHear)
+                        Text("Zu hören (\(toHearCount))").tag(ListeningStatus.toHear)
                     }
                     .pickerStyle(.segmented)
+                } footer: {
+                    if withoutStatus > 0 { Text("Ohne Status: \(withoutStatus)") }
                 }
                 Section {
                     ForEach(shown) { book in
