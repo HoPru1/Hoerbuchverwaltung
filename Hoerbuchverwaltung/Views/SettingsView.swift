@@ -46,7 +46,7 @@ struct SettingsView: View {
 
             Section("Sammlung") {
                 LabeledContent("Hörbücher", value: books.count, format: .number)
-                LabeledContent("Davon gelesen", value: books.count { $0.readDate != nil }, format: .number)
+                LabeledContent("Davon gehört", value: books.count { $0.status == .heard }, format: .number)
             }
 
             Section { LabeledContent("Version", value: Self.version) }

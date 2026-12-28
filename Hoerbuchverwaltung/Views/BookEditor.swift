@@ -14,6 +14,7 @@ struct BookEditor: View {
     @State private var author: String
     @State private var series: String
     @State private var category: String
+    @State private var status: ListeningStatus
     @State private var readDate: Date?
     @State private var photo: Data?
     @State private var thumbnail: Data?
@@ -42,6 +43,7 @@ struct BookEditor: View {
         _author = State(initialValue: start(.author, \.author))
         _series = State(initialValue: start(.series, \.series))
         _category = State(initialValue: start(.category, \.category))
+        _status = State(initialValue: book?.status ?? .toHear)
         _readDate = State(initialValue: book?.readDate)
         _photo = State(initialValue: book?.photo)
         _thumbnail = State(initialValue: book?.thumbnail)
@@ -59,7 +61,13 @@ struct BookEditor: View {
                 field(.category, $category, proxy)
                 labelSection($selectedSources)
                 labelSection($selectedTags)
-                Section("Gelesen") { readDateRow }
+                Section("Status") {
+                    Picker("Status", selection: $status) {
+                        ForEach(ListeningStatus.allCases) { Text($0.title).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                    if status == .heard { readDateRow }
+                }
                 if book != nil {
                     Section {
                         Button("Hörbuch löschen", role: .destructive) { confirmsDeletion = true }
@@ -197,6 +205,8 @@ struct BookEditor: View {
         target.series = series.trimmed
         target.category = category.trimmed
         target.readDate = readDate.map { Calendar.current.startOfDay(for: $0) }
+        // Nach dem Datum, denn „zu hören“ entfernt es.
+        target.status = status
         if target.photo != photo { target.photo = photo }
         if target.thumbnail != thumbnail { target.thumbnail = thumbnail }
         target.tags = selectedTags

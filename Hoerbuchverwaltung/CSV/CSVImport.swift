@@ -2,7 +2,7 @@ import Foundation
 import SwiftData
 
 enum ImportField: CaseIterable, Identifiable {
-    case author, title, series, category, sources, readDate, tags, photo
+    case author, title, series, category, sources, status, readDate, tags, photo
     var id: Self { self }
 
     var title: String {
@@ -12,6 +12,7 @@ enum ImportField: CaseIterable, Identifiable {
         case .series: "Serie"
         case .category: "Kategorie"
         case .sources: "Quelle"
+        case .status: "Status"
         case .readDate: "Gelesen am"
         case .tags: "Tags"
         case .photo: "Bild"
@@ -25,6 +26,7 @@ enum ImportField: CaseIterable, Identifiable {
         case .series: ["serie", "reihe", "buchreihe", "series"]
         case .category: ["kategorie", "genre", "category"]
         case .sources: ["quelle", "quellen", "herkunft", "anbieter", "plattform", "source"]
+        case .status: ["status", "hörstatus"]
         case .readDate: ["gelesen am", "gelesen", "gehört am", "gehört", "read"]
         case .tags: ["tags", "tag", "schlagwörter"]
         case .photo: ["bild", "cover", "foto", "bilddatei"]
@@ -38,6 +40,7 @@ enum ImportField: CaseIterable, Identifiable {
 struct ImportEntry: Equatable {
     var title: String
     var values: [BookField: String] = [:]
+    var status: ListeningStatus?
     var readDate: Date?
     var sources: [String] = []
     var tags: [String] = []
@@ -63,6 +66,7 @@ struct CSVImport: Identifiable {
         /// Zeilen ohne Titel.
         var skippedRows = 0
         var unreadableDates = 0
+        var unreadableStatuses = 0
         /// In der Tabelle genannte Bilder, die in der ZIP-Datei fehlen.
         var missingPhotos = 0
         var photoNames: [String] { entries.compactMap(\.photoName) }
@@ -133,8 +137,17 @@ struct CSVImport: Identifiable {
                 (.author, .author), (.series, .series), (.category, .category),
             ]
             for (target, source) in texts where !cell(source).isEmpty { entry.values[target] = cell(source) }
+            entry.status = Self.status(from: cell(.status))
+            if entry.status == nil && !cell(.status).isEmpty { result.unreadableStatuses += 1 }
+            // Statt eines Datums steht in der Spalte „Gelesen“ oft nur „Ja“ oder „Nein“.
             entry.readDate = Self.date(from: cell(.readDate))
-            if entry.readDate == nil && !cell(.readDate).isEmpty { result.unreadableDates += 1 }
+            if entry.readDate != nil {
+                entry.status = .heard
+            } else if let status = Self.status(from: cell(.readDate)) {
+                entry.status = entry.status ?? status
+            } else if !cell(.readDate).isEmpty {
+                result.unreadableDates += 1
+            }
             entry.sources = Self.list(from: cell(.sources))
             entry.tags = Self.list(from: cell(.tags))
             if let archive, !cell(.photo).isEmpty {
@@ -166,6 +179,14 @@ struct CSVImport: Identifiable {
             if let date = formatter.date(from: text) { return date }
         }
         return nil
+    }
+
+    static func status(from text: String) -> ListeningStatus? {
+        switch text.trimmed.lowercased() {
+        case "gehört", "gelesen", "ja", "x", "✓": .heard
+        case "zu hören", "nicht gehört", "ungehört", "nein": .toHear
+        default: nil
+        }
     }
 
     /// Tags und Quellen stehen durch Komma oder Semikolon getrennt in einer Zelle.
@@ -218,6 +239,7 @@ extension Book {
         set(\.author, entry.values[.author])
         set(\.series, entry.values[.series])
         set(\.category, entry.values[.category])
+        set(\.status, entry.status)
         if let date = entry.readDate { set(\.readDate, .some(date)) }
         func differs(_ new: [String], from old: [String]) -> Bool {
             !new.isEmpty && Set(new.map { $0.lowercased() }) != Set(old.map { $0.lowercased() })
