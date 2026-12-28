@@ -12,7 +12,7 @@ final class Book {
     var author: String = ""
     var series: String = ""
     var category: String = ""
-    /// „Gelesen am“. `nil` heißt: noch nicht gehört oder Datum unbekannt.
+    /// „Gehört am“. `nil` heißt: noch nicht gehört oder Datum unbekannt.
     var readDate: Date?
     /// Als gehört markiert, auch ohne Datum. Zum Lesen und Ändern dient `status`.
     private(set) var isMarkedHeard: Bool = false
@@ -44,7 +44,7 @@ enum ListeningStatus: String, CaseIterable, Identifiable {
 }
 
 extension Book {
-    /// Ein Datum bei „Gelesen am“ heißt immer „gehört“. Jeder andere Status entfernt es deshalb.
+    /// Ein Datum bei „Gehört am“ heißt immer „gehört“. Jeder andere Status entfernt es deshalb.
     /// `nil` heißt: kein Status gesetzt.
     var status: ListeningStatus? {
         get { isMarkedHeard || readDate != nil ? .heard : isMarkedToHear ? .toHear : nil }

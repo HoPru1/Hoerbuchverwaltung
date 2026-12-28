@@ -159,7 +159,7 @@ struct BookEditor: View {
     @ViewBuilder private var readDateRow: some View {
         if let date = readDate {
             HStack {
-                DatePicker("Gelesen am", selection: Binding { date } set: { readDate = $0 },
+                DatePicker("Gehört am", selection: Binding { date } set: { readDate = $0 },
                            in: ...max(date, .now), displayedComponents: .date)
                 Button("Datum entfernen", systemImage: "xmark.circle.fill") { readDate = nil }
                     .labelStyle(.iconOnly)
@@ -167,7 +167,7 @@ struct BookEditor: View {
                     .foregroundStyle(.secondary)
             }
         } else {
-            LabeledContent("Gelesen am") {
+            LabeledContent("Gehört am") {
                 Button("Datum wählen") { readDate = .now }
             }
         }

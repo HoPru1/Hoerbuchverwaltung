@@ -60,7 +60,7 @@ struct ImportView: View {
                     if !file.notes.isEmpty { LabeledContent("Notizen", value: file.notes.count, format: .number) }
                     if file.skippedNotes > 0 { warning("\(file.skippedNotes) Notizen ohne Hörbuch oder Inhalt werden übersprungen") }
                     if result.missingPhotos > 0 { warning("\(result.missingPhotos) Bilder fehlen in der ZIP-Datei") }
-                    if result.unreadableDates > 0 { warning("\(result.unreadableDates) Angaben bei „Gelesen am“ nicht lesbar, werden ausgelassen") }
+                    if result.unreadableDates > 0 { warning("\(result.unreadableDates) Angaben bei „Gehört am“ nicht lesbar, werden ausgelassen") }
                     if result.unreadableStatuses > 0 { warning("\(result.unreadableStatuses) Angaben bei „Status“ nicht lesbar, werden ausgelassen") }
                     if result.skippedRows > 0 { warning("\(result.skippedRows) Zeilen ohne Titel werden übersprungen") }
                     ForEach(Array(result.entries.prefix(5).enumerated()), id: \.offset) { _, entry in

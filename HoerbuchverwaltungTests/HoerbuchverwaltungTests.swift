@@ -296,6 +296,13 @@ struct ImportExportTests {
         #expect(result.unreadableDates == 0)
     }
 
+    @Test(arguments: ["Gehört am", "Gehört", "Gelesen am", "Gelesen"])
+    func recognizesNewAndOldDateColumn(_ header: String) throws {
+        let entries = try load("Titel;\(header)\nA;1.2.2026\nB;Ja\n").result().entries
+        #expect(entries.map(\.readDate) == [CSVImport.date(from: "01.02.2026"), nil])
+        #expect(entries.map(\.status) == [.heard, .heard])
+    }
+
     @Test func importChangesStatusOnlyWhenGiven() throws {
         #expect(try importFile(load("Titel;Gelesen\nA;Ja\nB;\n")) == ImportSummary(added: 2))
         #expect(try all().filter { $0.status == .heard }.map(\.title) == ["A"])

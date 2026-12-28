@@ -13,7 +13,7 @@ enum ImportField: CaseIterable, Identifiable {
         case .category: "Kategorie"
         case .sources: "Quelle"
         case .status: "Status"
-        case .readDate: "Gelesen am"
+        case .readDate: "Gehört am"
         case .tags: "Tags"
         case .photo: "Bild"
         }
@@ -27,7 +27,8 @@ enum ImportField: CaseIterable, Identifiable {
         case .category: ["kategorie", "genre", "category"]
         case .sources: ["quelle", "quellen", "herkunft", "anbieter", "plattform", "source"]
         case .status: ["status", "hörstatus"]
-        case .readDate: ["gelesen am", "gelesen", "gehört am", "gehört", "read"]
+        // „Gelesen“ hieß es in früheren Exporten.
+        case .readDate: ["gehört am", "gehört", "gelesen am", "gelesen", "read"]
         case .tags: ["tags", "tag", "schlagwörter"]
         case .photo: ["bild", "cover", "foto", "bilddatei"]
         }
