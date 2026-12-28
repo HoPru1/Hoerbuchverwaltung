@@ -56,16 +56,16 @@ struct ProgressListView: View {
         } message: { Text($0.text) }
     }
 
-    /// Mit Datum geht es nur über „Bearbeiten“ zurück auf „zu hören“, damit kein Datum aus Versehen verloren geht.
+    /// Mit älterem Datum geht es nur über „Bearbeiten“ zurück auf „zu hören“.
     @ViewBuilder private func statusButton(_ book: Book) -> some View {
-        if book.readDate == nil {
+        if book.canSwitchStatusQuickly {
             let target: ListeningStatus = book.status == .heard ? .toHear : .heard
             Button(target.title, systemImage: target.systemImage) { set(target, for: book) }.tint(.accentColor)
         }
     }
 
     private func set(_ status: ListeningStatus, for book: Book) {
-        book.status = status
+        book.switchStatus(to: status)
         do {
             try context.save()
         } catch {

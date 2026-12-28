@@ -73,6 +73,21 @@ struct CollectionTests {
         #expect(book.status == nil)
     }
 
+    @Test func switchingToHeardFillsMissingDate() throws {
+        let book = add("A")
+        book.switchStatus(to: .heard)
+        #expect(book.readDate == Calendar.current.startOfDay(for: .now))
+        #expect(book.canSwitchStatusQuickly)
+        book.switchStatus(to: .toHear)
+        #expect(book.readDate == nil)
+        #expect(book.status == .toHear)
+        let old = Date(timeIntervalSince1970: 1_700_000_000)
+        book.readDate = old
+        book.switchStatus(to: .heard)
+        #expect(book.readDate == old)
+        #expect(!book.canSwitchStatusQuickly)
+    }
+
     @Test func searchesAllFieldsAndTags() throws {
         let tag = Tag(name: "Favorit")
         context.insert(tag)
@@ -306,6 +321,7 @@ struct ImportExportTests {
     @Test func importChangesStatusOnlyWhenGiven() throws {
         #expect(try importFile(load("Titel;Gelesen\nA;Ja\nB;\n")) == ImportSummary(added: 2))
         #expect(try all().filter { $0.status == .heard }.map(\.title) == ["A"])
+        #expect(try all().allSatisfy { $0.readDate == nil })
         #expect(try importFile(load("Titel;Gelesen\nA;\nB;\n")) == ImportSummary(unchanged: 2))
         #expect(try all().first { $0.title == "B" }?.status == nil)
         #expect(try importFile(load("Titel;Status\nA;zu hören\nB;gehört\n")) == ImportSummary(updated: 2))
