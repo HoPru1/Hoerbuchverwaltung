@@ -12,8 +12,10 @@ final class Book {
     var author: String = ""
     var series: String = ""
     var category: String = ""
-    /// „Gelesen am“. `nil` heißt: noch nicht gelesen oder Datum unbekannt.
+    /// „Gelesen am“. `nil` heißt: noch nicht gehört oder Datum unbekannt.
     var readDate: Date?
+    /// Als gehört markiert, auch ohne Datum. Zum Lesen und Ändern dient `status`.
+    private(set) var isMarkedHeard: Bool = false
     var createdAt: Date = Date.now
     /// Verkleinertes Bild. Liegt außerhalb der Datenbankdatei.
     @Attribute(.externalStorage) var photo: Data?
@@ -31,7 +33,24 @@ final class Book {
     }
 }
 
+/// Hörstatus. Die Texte stehen auch in der CSV-Datei.
+enum ListeningStatus: String, CaseIterable, Identifiable {
+    case heard = "gehört", toHear = "zu hören"
+    var id: Self { self }
+    var title: String { self == .heard ? "Gehört" : "Zu hören" }
+    var systemImage: String { self == .heard ? "checkmark.circle" : "headphones" }
+}
+
 extension Book {
+    /// Ein Datum bei „Gelesen am“ heißt immer „gehört“. Der Wechsel auf „zu hören“ entfernt es deshalb.
+    var status: ListeningStatus {
+        get { isMarkedHeard || readDate != nil ? .heard : .toHear }
+        set {
+            isMarkedHeard = newValue == .heard
+            if newValue == .toHear { readDate = nil }
+        }
+    }
+
     var sortedTags: [Tag] { (tags ?? []).sortedByName() }
     var sortedSources: [BookSource] { (sources ?? []).sortedByName() }
     var tagNames: [String] { sortedTags.map(\.name) }

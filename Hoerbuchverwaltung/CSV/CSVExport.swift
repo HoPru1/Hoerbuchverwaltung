@@ -19,7 +19,7 @@ struct CSVExport {
     /// Reihenfolge wie in `ImportField`, ohne das Bild.
     private static func row(_ book: Book) -> [String] {
         [book.author, book.title, book.series, book.category, book.sourceNames.joined(separator: ", "),
-         book.readDate.map(formatDate) ?? "", book.tagNames.joined(separator: ", ")]
+         book.status.rawValue, book.readDate.map(formatDate) ?? "", book.tagNames.joined(separator: ", ")]
     }
 
     static func formatDate(_ date: Date) -> String {
