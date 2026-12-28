@@ -11,10 +11,11 @@ Sie hat denselben Aufbau wie die App DigitalSpiele.
 
 ## Hörbücher
 
-- Angaben: Autor, Titel, Serie, Kategorie, Quelle, Status, „Gelesen am“, Tags, Bild und Notizen. Nur der Titel ist Pflicht.
-- Der Status ist „gehört“ oder „zu hören“. Ein Datum bei „Gelesen am“ heißt immer „gehört“;
-  der Wechsel auf „zu hören“ entfernt es.
+- Angaben: Autor, Titel, Serie, Kategorie, Quelle, Status, „Gehört am“, Tags, Bild und Notizen. Nur der Titel ist Pflicht.
+- Der Status ist „gehört“, „zu hören“ oder leer. Ein Datum bei „Gehört am“ heißt immer „gehört“;
+  der Wechsel auf „zu hören“ oder „leer“ entfernt es.
 - Die Seite „Fortschritt“ zeigt die gehörten und die zu hörenden Hörbücher in zwei Listen.
+  Hörbücher ohne Status stehen in keiner davon.
   Nach links wischen ändert dort den Status; mit Datum geht das nur unter „Bearbeiten“.
 - Ein Hörbuch kann mehrere Quellen haben. Vorgegeben sind Audible und Lokale Datei.
   Die Liste lässt sich unter „Einstellungen“ → „Quellen“ ändern.
@@ -25,9 +26,10 @@ Sie hat denselben Aufbau wie die App DigitalSpiele.
 - Liste aus Numbers übernehmen: in Numbers „Ablage“ → „Exportieren“ → „CSV“, die Datei in iCloud Drive sichern
   und in der App unter „Einstellungen“ → „Importieren“ auswählen. Die Spalten lassen sich dort zuordnen.
 - Export mit Bildern: ZIP mit `Hoerbuecher.csv`, `Notizen.csv`, dem Ordner `Bilder` und dem Hintergrundbild.
-- CSV-Spalten: Autor, Titel, Serie, Kategorie, Quelle, Status, Gelesen am, Tags, in der ZIP-Datei auch Bild.
+- CSV-Spalten: Autor, Titel, Serie, Kategorie, Quelle, Status, Gehört am, Tags, in der ZIP-Datei auch Bild.
   Reihenfolge und Trennzeichen sind egal. Mehrere Quellen oder Tags stehen durch Komma getrennt in einer Zelle.
-- Steht bei „Gelesen“ statt eines Datums „Ja“ oder „Nein“, wird daraus der Status.
+- Die Spalten „Gelesen“ und „Gelesen am“ aus älteren Tabellen erkennt der Import weiterhin.
+- Steht bei „Gehört“ oder „Gelesen“ statt eines Datums „Ja“ oder „Nein“, wird daraus der Status.
 - Unbekannte Quellen und Tags aus der Datei werden neu angelegt.
 - Beim Abgleichen zählen Titel und Autor. Fehlt der Autor in der Datei oder in der App, zählt nur der Titel.
   Leere Zellen ändern nichts, gelöscht wird nichts.

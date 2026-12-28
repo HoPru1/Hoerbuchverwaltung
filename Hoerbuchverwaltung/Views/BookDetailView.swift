@@ -43,8 +43,8 @@ struct BookDetailView: View {
                 row("Kategorie", book.category)
                 row("Quelle", book.sourceNames.joined(separator: ", "))
                 row("Tags", book.tagNames.joined(separator: ", "))
-                row("Status", book.status.title)
-                row("Gelesen am", book.readDate?.formatted(date: .long, time: .omitted) ?? "")
+                row("Status", book.status?.title ?? "")
+                row("Gehört am", book.readDate?.formatted(date: .long, time: .omitted) ?? "")
             }
             noteSection
         }

@@ -13,7 +13,7 @@ enum ImportField: CaseIterable, Identifiable {
         case .category: "Kategorie"
         case .sources: "Quelle"
         case .status: "Status"
-        case .readDate: "Gelesen am"
+        case .readDate: "Gehört am"
         case .tags: "Tags"
         case .photo: "Bild"
         }
@@ -27,7 +27,8 @@ enum ImportField: CaseIterable, Identifiable {
         case .category: ["kategorie", "genre", "category"]
         case .sources: ["quelle", "quellen", "herkunft", "anbieter", "plattform", "source"]
         case .status: ["status", "hörstatus"]
-        case .readDate: ["gelesen am", "gelesen", "gehört am", "gehört", "read"]
+        // „Gelesen“ hieß es in früheren Exporten.
+        case .readDate: ["gehört am", "gehört", "gelesen am", "gelesen", "read"]
         case .tags: ["tags", "tag", "schlagwörter"]
         case .photo: ["bild", "cover", "foto", "bilddatei"]
         }
@@ -239,7 +240,7 @@ extension Book {
         set(\.author, entry.values[.author])
         set(\.series, entry.values[.series])
         set(\.category, entry.values[.category])
-        set(\.status, entry.status)
+        if let status = entry.status { set(\.status, .some(status)) }
         if let date = entry.readDate { set(\.readDate, .some(date)) }
         func differs(_ new: [String], from old: [String]) -> Bool {
             !new.isEmpty && Set(new.map { $0.lowercased() }) != Set(old.map { $0.lowercased() })

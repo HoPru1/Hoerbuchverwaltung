@@ -54,7 +54,7 @@ struct CollectionTests {
 
     @Test func statusAndDateFitTogether() throws {
         let book = add("A")
-        #expect(book.status == .toHear)
+        #expect(book.status == nil)
         book.status = .heard
         #expect(book.readDate == nil)
         try context.save()
@@ -65,6 +65,12 @@ struct CollectionTests {
         #expect(book.status == .heard)
         book.status = .toHear
         #expect(book.readDate == nil)
+        #expect(book.status == .toHear)
+        book.status = .heard
+        book.readDate = .now
+        book.status = nil
+        #expect(book.readDate == nil)
+        #expect(book.status == nil)
     }
 
     @Test func searchesAllFieldsAndTags() throws {
@@ -290,11 +296,20 @@ struct ImportExportTests {
         #expect(result.unreadableDates == 0)
     }
 
+    @Test(arguments: ["Gehört am", "Gehört", "Gelesen am", "Gelesen"])
+    func recognizesNewAndOldDateColumn(_ header: String) throws {
+        let entries = try load("Titel;\(header)\nA;1.2.2026\nB;Ja\n").result().entries
+        #expect(entries.map(\.readDate) == [CSVImport.date(from: "01.02.2026"), nil])
+        #expect(entries.map(\.status) == [.heard, .heard])
+    }
+
     @Test func importChangesStatusOnlyWhenGiven() throws {
         #expect(try importFile(load("Titel;Gelesen\nA;Ja\nB;\n")) == ImportSummary(added: 2))
         #expect(try all().filter { $0.status == .heard }.map(\.title) == ["A"])
         #expect(try importFile(load("Titel;Gelesen\nA;\nB;\n")) == ImportSummary(unchanged: 2))
+        #expect(try all().first { $0.title == "B" }?.status == nil)
         #expect(try importFile(load("Titel;Status\nA;zu hören\nB;gehört\n")) == ImportSummary(updated: 2))
+        #expect(try all().first { $0.title == "A" }?.status == .toHear)
         #expect(try all().filter { $0.status == .heard }.map(\.title) == ["B"])
     }
 
@@ -358,6 +373,9 @@ struct ImportExportTests {
         let heard = Book(title: "Ohne Datum")
         context.insert(heard)
         heard.status = .heard
+        let toHear = Book(title: "Zu hören")
+        context.insert(toHear)
+        toHear.status = .toHear
         context.insert(Book(title: "Ohne"))
         try context.save()
 
@@ -371,12 +389,13 @@ struct ImportExportTests {
         #expect(file.settings == settings)
         #expect(file.archive?.background == wallpaper)
         #expect(file.result().missingPhotos == 0)
-        #expect(try importFile(file) == ImportSummary(unchanged: 3))
+        #expect(try importFile(file) == ImportSummary(unchanged: 4))
 
         try context.deleteCollection()
-        #expect(try importFile(file) == ImportSummary(added: 3))
+        #expect(try importFile(file) == ImportSummary(added: 4))
         #expect(try all().first { $0.title == "Ohne Datum" }?.status == .heard)
-        #expect(try all().first { $0.title == "Ohne" }?.status == .toHear)
+        #expect(try all().first { $0.title == "Zu hören" }?.status == .toHear)
+        #expect(try all().first { $0.title == "Ohne" }?.status == nil)
         let restored = try #require(try all().first { $0.photo != nil })
         #expect(restored.status == .heard)
         #expect(restored.title == "Krähe / \"Alt\"; neu")
@@ -474,7 +493,7 @@ struct ImportExportTests {
         context.insert(Book(title: "A"))
         let file = try CSVImport(data: CSVExport(books: all()).data, fileName: "x.csv")
         #expect(file.columns[.photo] == nil)
-        #expect(file.result().entries == [ImportEntry(title: "A", status: .toHear)])
+        #expect(file.result().entries == [ImportEntry(title: "A")])
     }
 
     @Test func damagedArchivesAreRejected() throws {
