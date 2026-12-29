@@ -1,0 +1,13 @@
+// Schalter für den iCloud-Sync. Er braucht eine bezahlte Mitgliedschaft im Apple Developer Program.
+// Mit NO baut die App ohne iCloud-Berechtigungen, also auch mit kostenlosem Apple-Account.
+// Mehr dazu: README.md, Abschnitt „iCloud-Sync“.
+ICLOUD_SYNC = YES
+
+// Ab hier nichts ändern: Berechtigungen, Hintergrundmodus und Code folgen dem Schalter.
+ICLOUD_ENTITLEMENTS_YES = Config/iCloud.entitlements
+ICLOUD_INFOPLIST_YES = Config/iCloud-Info.plist
+ICLOUD_CONDITION_YES = ICLOUD_SYNC
+
+CODE_SIGN_ENTITLEMENTS = $(ICLOUD_ENTITLEMENTS_$(ICLOUD_SYNC))
+INFOPLIST_FILE = $(ICLOUD_INFOPLIST_$(ICLOUD_SYNC))
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) $(ICLOUD_CONDITION_$(ICLOUD_SYNC))

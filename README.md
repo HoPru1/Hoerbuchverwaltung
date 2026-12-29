@@ -35,3 +35,22 @@ Sie hat denselben Aufbau wie die App DigitalSpiele.
 - Unbekannte Quellen und Tags aus der Datei werden neu angelegt.
 - Beim Abgleichen zählen Titel und Autor. Fehlt der Autor in der Datei oder in der App, zählt nur der Titel.
   Leere Zellen ändern nichts, gelöscht wird nichts.
+
+## Version
+
+Die Build-Nummer steigt bei jedem Build automatisch um eins. Sie steht unter „Einstellungen“ in Klammern hinter der
+Version, zum Beispiel „1.0 (12)“. Der Zählerstand liegt nur auf dem Mac in `.buildnummer`.
+
+## iCloud-Sync
+
+Abgeglichen werden Hörbücher, Notizen, Bilder, Tags und Quellen über die private iCloud-Datenbank des eigenen Accounts.
+Darstellung und Hintergrundbild bleiben je Gerät. Der Stand steht unter „Einstellungen“ → „iCloud-Sync“.
+
+- Nötig ist eine bezahlte Mitgliedschaft im Apple Developer Program. Ohne sie in `Config/iCloud.xcconfig`
+  `ICLOUD_SYNC = NO` setzen.
+- Hörbücher, die schon auf dem Gerät sind, bleiben erhalten und werden hochgeladen.
+- Doppelte Tags und Quellen führt die App nach dem Abgleich zusammen, doppelte Hörbücher nicht. Haben zwei Geräte
+  schon dieselbe Sammlung, auf dem zweiten die App vor der Umstellung löschen (vorher als ZIP exportieren).
+- „Alle Daten löschen“ löscht auf allen Geräten.
+- Vor TestFlight oder App Store muss das Schema in der [CloudKit Console](https://icloud.developer.apple.com) in die
+  Produktionsumgebung übernommen werden. Danach lassen sich Felder nur noch ergänzen.

@@ -8,6 +8,7 @@ struct NoteEditor: View {
 
     let book: Book
     let note: BookNote?
+    private let bookTitle: String
 
     @State private var title: String
     @State private var link: String
@@ -17,6 +18,7 @@ struct NoteEditor: View {
     init(book: Book, note: BookNote?) {
         self.book = book
         self.note = note
+        bookTitle = book.title
         _title = State(initialValue: note?.title ?? "")
         _link = State(initialValue: note?.link ?? "")
         _text = State(initialValue: note?.text ?? "")
@@ -28,7 +30,7 @@ struct NoteEditor: View {
     var body: some View {
         NavigationStack {
             ThemedForm {
-                Section(book.title) {
+                Section(bookTitle) {
                     TextField("Titel, z. B. Rezension", text: $title)
                 }
                 Section {
@@ -67,6 +69,15 @@ struct NoteEditor: View {
     }
 
     private func save() {
+        do {
+            guard try context.stillContains(book), try note.map({ try context.stillContains($0) }) ?? true else {
+                errorText = "Das Hörbuch oder die Notiz wurde inzwischen auf einem anderen Gerät gelöscht."
+                return
+            }
+        } catch {
+            errorText = error.localizedDescription
+            return
+        }
         let target: BookNote
         if let note {
             target = note

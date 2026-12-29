@@ -44,6 +44,15 @@ struct SettingsView: View {
                 NavigationLink { AppearanceView() } label: { Label("Darstellung", systemImage: "paintpalette") }
             }
 
+            if CloudSync.isEnabled {
+                let state = CloudSyncMonitor.shared.state
+                Section {
+                    LabeledContent { Text(state.text) } label: { Label("iCloud-Sync", systemImage: "icloud") }
+                } footer: {
+                    Text(state.hint)
+                }
+            }
+
             Section("Sammlung") {
                 LabeledContent("Hörbücher", value: books.count, format: .number)
                 LabeledContent("Davon gehört", value: books.count { $0.status == .heard }, format: .number)

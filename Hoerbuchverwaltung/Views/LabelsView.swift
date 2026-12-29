@@ -100,6 +100,11 @@ struct LabelsView<Item: BookLabel>: View {
             return
         }
         if let item = target {
+            guard (try? context.stillContains(item)) == true else {
+                message = Message(title: "Umbenennen nicht möglich",
+                                  text: "\(wording.definite) wurde inzwischen auf einem anderen Gerät gelöscht.")
+                return
+            }
             item.name = newName
         } else {
             context.insert(Item(name: newName))
@@ -124,18 +129,19 @@ struct LabelsView<Item: BookLabel>: View {
 
 /// Mehrfachauswahl der Tags oder Quellen für ein Hörbuch.
 struct LabelPickerView<Item: BookLabel>: View {
-    @Binding var selection: [Item]
+    /// Namen der gewählten Einträge.
+    @Binding var selection: [String]
     @Query private var allItems: [Item]
 
     var body: some View {
         let items = allItems.sortedByName()
         ThemedList { ForEach(items) { item in
-            let isSelected = selection.contains { $0.persistentModelID == item.persistentModelID }
+            let isSelected = selection.contains(item.name)
             Button {
                 if isSelected {
-                    selection.removeAll { $0.persistentModelID == item.persistentModelID }
+                    selection.removeAll { $0 == item.name }
                 } else {
-                    selection = (selection + [item]).sortedByName()
+                    selection = (selection + [item.name]).sorted { $0.localizedStandardCompare($1) == .orderedAscending }
                 }
             } label: {
                 HStack {

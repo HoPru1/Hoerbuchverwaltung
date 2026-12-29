@@ -22,7 +22,7 @@ struct DeleteAllView: View {
             ThemedForm {
                 Section {
                     Label {
-                        Text("Alle Hörbücher (\(items.count)) mit ihren Bildern und Notizen sowie alle eigenen Tags und Quellen werden gelöscht. Das lässt sich nicht rückgängig machen.")
+                        Text("Alle Hörbücher (\(items.count)) mit ihren Bildern und Notizen sowie alle eigenen Tags und Quellen werden gelöscht\(CloudSync.isEnabled ? ", auch in iCloud und auf deinen anderen Geräten" : ""). Das lässt sich nicht rückgängig machen.")
                     } icon: {
                         Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.red)
                     }

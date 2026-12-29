@@ -16,10 +16,10 @@ struct BookDetailView: View {
     var body: some View {
         // Ein gelöschtes Hörbuch hat keinen Kontext mehr und darf nicht gelesen werden,
         // solange die Seite noch ausgeblendet wird.
-        if book.modelContext != nil {
+        if book.modelContext != nil, allBooks.contains(where: { $0.persistentModelID == book.persistentModelID }) {
             content
         } else {
-            // Auch wenn das Hörbuch in einem anderen Tab gelöscht wurde, geht es zurück zur Übersicht.
+            // Auch wenn das Hörbuch in einem anderen Tab oder auf einem anderen Gerät gelöscht wurde, geht es zurück zur Übersicht.
             Color.clear.onAppear(perform: onDelete)
         }
     }
