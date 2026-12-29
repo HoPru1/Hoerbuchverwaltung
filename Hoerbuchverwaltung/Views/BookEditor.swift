@@ -18,8 +18,9 @@ struct BookEditor: View {
     @State private var readDate: Date?
     @State private var photo: Data?
     @State private var thumbnail: Data?
-    @State private var selectedTags: [Tag]
-    @State private var selectedSources: [BookSource]
+    // Namen statt Einträge: Der Sync kann einen Eintrag ersetzen, während der Editor offen ist.
+    @State private var selectedTags: [String]
+    @State private var selectedSources: [String]
     @State private var photoItem: PhotosPickerItem?
     @State private var loadsPhoto = false
     @State private var searchesImage = false
@@ -35,10 +36,6 @@ struct BookEditor: View {
         func start(_ field: BookField, _ path: KeyPath<Book, String>) -> String {
             book?[keyPath: path] ?? defaults.values[field] ?? ""
         }
-        // Ein Filter nennt nur Quellen, die bei einem Hörbuch vorkommen.
-        let filteredSource = defaults.values[.source].flatMap { name in
-            allBooks.lazy.flatMap(\.sortedSources).first { $0.name == name }
-        }
         _title = State(initialValue: book?.title ?? "")
         _author = State(initialValue: start(.author, \.author))
         _series = State(initialValue: start(.series, \.series))
@@ -47,8 +44,8 @@ struct BookEditor: View {
         _readDate = State(initialValue: book?.readDate)
         _photo = State(initialValue: book?.photo)
         _thumbnail = State(initialValue: book?.thumbnail)
-        _selectedTags = State(initialValue: book?.sortedTags ?? [])
-        _selectedSources = State(initialValue: book?.sortedSources ?? [filteredSource].compactMap { $0 })
+        _selectedTags = State(initialValue: book?.tagNames ?? [])
+        _selectedSources = State(initialValue: book?.sourceNames ?? [defaults.values[.source] ?? ""].filter { !$0.isEmpty })
     }
 
     var body: some View {
@@ -59,8 +56,8 @@ struct BookEditor: View {
                 field(.author, $author, proxy)
                 field(.series, $series, proxy)
                 field(.category, $category, proxy)
-                labelSection($selectedSources)
-                labelSection($selectedTags)
+                labelSection(BookSource.self, $selectedSources)
+                labelSection(Tag.self, $selectedTags)
                 Section("Status") {
                     Picker("Status", selection: $status) {
                         ForEach(ListeningStatus.allCases) { Text($0.title).tag(ListeningStatus?.some($0)) }
@@ -117,15 +114,15 @@ struct BookEditor: View {
         }
     }
 
-    private func labelSection<Item: BookLabel>(_ selection: Binding<[Item]>) -> some View {
+    private func labelSection<Item: BookLabel>(_ type: Item.Type, _ selection: Binding<[String]>) -> some View {
         Section(Item.wording.plural) {
             NavigationLink {
-                LabelPickerView(selection: selection)
+                LabelPickerView<Item>(selection: selection)
             } label: {
                 if selection.wrappedValue.isEmpty {
                     Text("Keine \(Item.wording.plural)").foregroundStyle(.secondary)
                 } else {
-                    Text(selection.wrappedValue.map(\.name).joined(separator: ", "))
+                    Text(selection.wrappedValue.joined(separator: ", "))
                 }
             }
         }
@@ -197,7 +194,18 @@ struct BookEditor: View {
     }
 
     private func save() {
-        let target: Book
+        let target: Book, tags: [Tag], sources: [BookSource]
+        do {
+            if let book, try !context.stillContains(book) {
+                errorText = "Das Hörbuch wurde inzwischen auf einem anderen Gerät gelöscht."
+                return
+            }
+            tags = try context.labels(named: selectedTags)
+            sources = try context.labels(named: selectedSources)
+        } catch {
+            errorText = error.localizedDescription
+            return
+        }
         if let book {
             target = book
         } else {
@@ -213,8 +221,8 @@ struct BookEditor: View {
         target.status = status
         if target.photo != photo { target.photo = photo }
         if target.thumbnail != thumbnail { target.thumbnail = thumbnail }
-        target.tags = selectedTags
-        target.sources = selectedSources
+        target.tags = tags
+        target.sources = sources
         persist()
     }
 

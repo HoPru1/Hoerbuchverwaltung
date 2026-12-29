@@ -4,8 +4,8 @@ import SwiftData
 /// Ein Hörbuch.
 ///
 /// CloudKit verlangt, dass jedes Attribut einen Standardwert hat oder optional
-/// ist und dass es keine `.unique`-Attribute gibt. Das muss so bleiben, damit
-/// ein iCloud-Sync später ohne Datenmigration möglich ist.
+/// ist und dass es keine `.unique`-Attribute gibt. Das muss so bleiben, sonst
+/// lässt sich die Datenbank mit iCloud-Sync nicht öffnen.
 @Model
 final class Book {
     var title: String = ""
@@ -74,11 +74,21 @@ extension Book {
 extension ModelContext {
     /// Nur beim ersten Start, damit später gelöschte Tags und Quellen gelöscht bleiben.
     func addDefaultLabelsOnFirstLaunch(defaults: UserDefaults = .standard) throws {
-        let key = "defaultLabelsAdded"
-        guard !defaults.bool(forKey: key) else { return }
+        guard !defaults.bool(forKey: Self.defaultLabelsKey) else { return }
         try addDefaultLabels()
-        defaults.set(true, forKey: key)
+        defaults.set(true, forKey: Self.defaultLabelsKey)
     }
+
+    /// Mit iCloud-Sync: nur wenn auch von anderen Geräten nichts gekommen ist.
+    func addDefaultLabelsAfterFirstSync(defaults: UserDefaults = .standard) throws {
+        guard !defaults.bool(forKey: Self.defaultLabelsKey) else { return }
+        let count = try fetchCount(FetchDescriptor<Book>()) + fetchCount(FetchDescriptor<Tag>())
+            + fetchCount(FetchDescriptor<BookSource>())
+        if count == 0 { try addDefaultLabels() }
+        defaults.set(true, forKey: Self.defaultLabelsKey)
+    }
+
+    private static var defaultLabelsKey: String { "defaultLabelsAdded" }
 
     private func addDefaultLabels() throws {
         try addDefaults(Tag.self)

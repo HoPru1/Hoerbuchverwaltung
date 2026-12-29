@@ -1,3 +1,4 @@
+import CoreData
 import Foundation
 import SwiftData
 import Testing
@@ -174,6 +175,74 @@ struct CollectionTests {
         try context.save()
         try context.addDefaultLabelsOnFirstLaunch(defaults: defaults)
         #expect(try sourceNames().isEmpty)
+    }
+
+    // MARK: iCloud-Sync
+
+    @Test func modelFollowsTheCloudKitRules() throws {
+        let model = try #require(NSManagedObjectModel.makeManagedObjectModel(
+            for: [Book.self, Tag.self, BookSource.self, BookNote.self]))
+        #expect(model.entities.count == 4)
+        for entity in model.entities {
+            #expect(entity.uniquenessConstraints.isEmpty)
+            for (name, attribute) in entity.attributesByName {
+                #expect(attribute.isOptional || attribute.defaultValue != nil, "\(entity.name ?? "").\(name)")
+            }
+            for (name, relationship) in entity.relationshipsByName {
+                #expect(relationship.isOptional && relationship.inverseRelationship != nil
+                    && relationship.deleteRule != .denyDeleteRule, "\(entity.name ?? "").\(name)")
+            }
+        }
+    }
+
+    /// Der Sync überträgt anhand des Änderungsverlaufs. Der muss auch ohne Sync schon entstehen.
+    @Test func changesAreRecordedWithoutSync() throws {
+        let folder = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let configuration = ModelConfiguration(url: folder.appending(path: "test.store"), cloudKitDatabase: .none)
+        let container = try ModelContainer(for: Book.self, Tag.self, BookSource.self, BookNote.self, configurations: configuration)
+        container.mainContext.insert(Book(title: "Der Hobbit"))
+        try container.mainContext.save()
+        #expect(try !container.mainContext.fetchHistory(HistoryDescriptor<DefaultHistoryTransaction>()).isEmpty)
+    }
+
+    @Test func mergingKeepsTheOldestLabelAndAllBooks() throws {
+        let newer = source("audible"), older = source("Audible"), other = source("NAS")
+        older.createdAt = Date(timeIntervalSince1970: 1)
+        add("A", sources: [older])
+        add("B", sources: [newer, other])
+        add("C", sources: [older, newer])
+        try context.save()
+        try context.mergeDuplicateLabels()
+        #expect(try sourceNames() == ["Audible", "NAS"])
+        #expect(try books().sorted { $0.title < $1.title }.map(\.sourceNames) == [["Audible"], ["Audible", "NAS"], ["Audible"]])
+    }
+
+    @Test func defaultsAfterFirstSyncOnlyForAnEmptyCollection() throws {
+        let suite = "test-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let own = source("CD")
+        try context.addDefaultLabelsAfterFirstSync(defaults: defaults)
+        #expect(try sourceNames() == ["CD"])
+        defaults.removePersistentDomain(forName: suite)
+        context.delete(own)
+        try context.save()
+        try context.addDefaultLabelsAfterFirstSync(defaults: defaults)
+        #expect(try sourceNames() == ["Audible", "Lokale Datei"])
+    }
+
+    @Test func findsLabelsByNameAndNoticesDeletedOnes() throws {
+        let nas = source("NAS")
+        let book = add("A", sources: [nas])
+        try context.save()
+        let found: [BookSource] = try context.labels(named: ["nas", "NAS", "Fehlt"])
+        #expect(found.map(\.name) == ["NAS"])
+        #expect(try context.stillContains(book))
+        context.delete(book)
+        try context.save()
+        #expect(try !context.stillContains(book))
     }
 
     @Test func deletingATagKeepsTheBook() throws {
