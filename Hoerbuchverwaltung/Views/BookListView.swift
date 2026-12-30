@@ -28,7 +28,9 @@ struct BookListView: View {
     @State private var background = StartBackground.shared
 
     var body: some View {
-        let groups = filter.apply(to: books).grouped(by: grouping)
+        let filtered = filter.apply(to: books)
+        // Ohne eigene Gruppierung steht die Liste nach Anfangsbuchstaben, damit die Leiste Ziele hat.
+        let groups = layout == .list && grouping == nil ? filtered.groupedByLetter() : filtered.grouped(by: grouping)
         NavigationStack(path: $path) {
             Group {
                 switch layout {
@@ -67,7 +69,9 @@ struct BookListView: View {
     // MARK: Liste und Raster
 
     private func list(_ groups: [BookGroup]) -> some View {
-        ThemedList(image: background.image) {
+        // Jeder Buchstabe steht einmal in der Leiste und führt zur ersten passenden Gruppe.
+        let indexTargets = Dictionary(groups.map { ($0.indexLetter, $0.id) }) { first, _ in first }
+        return ThemedList(image: background.image) {
             ForEach(groups) { group in
                 Section {
                     ForEach(group.books) { book in
@@ -77,8 +81,10 @@ struct BookListView: View {
                 } header: {
                     if let title = group.title { header(title, count: group.books.count) }
                 }
+                .indexLetter(indexTargets[group.indexLetter] == group.id ? group.indexLetter : nil)
             }
         }
+        .letterIndex(isVisible: indexTargets.count > 1)
     }
 
     private func grid(_ groups: [BookGroup]) -> some View {
@@ -214,6 +220,19 @@ struct BookListView: View {
             context.rollback()
             message = Message(title: "Löschen fehlgeschlagen", text: error.localizedDescription)
         }
+    }
+}
+
+/// Die Buchstabenleiste gibt es ab iOS 26, ältere Systeme zeigen die Liste ohne sie.
+private extension View {
+    @ViewBuilder func letterIndex(isVisible: Bool) -> some View {
+        if #available(iOS 26, *) { listSectionIndexVisibility(isVisible ? .visible : .hidden) } else { self }
+    }
+}
+
+private extension Section where Parent: View, Content: View, Footer: View {
+    @ViewBuilder func indexLetter(_ letter: String?) -> some View {
+        if #available(iOS 26, *) { sectionIndexLabel(letter.map { Text($0) }) } else { self }
     }
 }
 

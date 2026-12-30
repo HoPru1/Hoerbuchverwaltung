@@ -78,11 +78,29 @@ struct BookGroup: Identifiable {
     let title: String?
     let books: [Book]
     var id: String { key }
+    /// Buchstabe für die Leiste am rechten Rand; „#“ für Ziffern, Zeichen und fehlende Angaben.
+    var indexLetter: String { key.indexLetter }
+}
+
+extension String {
+    var indexLetter: String {
+        guard let first = trimmed.folding(options: .diacriticInsensitive, locale: nil).uppercased().first,
+              first.isLetter else { return "#" }
+        return String(first)
+    }
 }
 
 extension Sequence where Element == Book {
     func distinctValues(_ field: BookField) -> [String] {
         Set(flatMap(field.values(of:))).sorted(by: String.emptyLast)
+    }
+
+    /// Nach Titel sortiert, je Anfangsbuchstabe eine Gruppe. „#“ steht wie in der Musik-App am Ende.
+    func groupedByLetter() -> [BookGroup] {
+        let sorted = grouped(by: nil).flatMap(\.books)
+        return Dictionary(grouping: sorted) { $0.title.indexLetter }
+            .map { BookGroup(key: $0, title: $0, books: $1) }
+            .sorted { ($0.key == "#" ? 1 : 0, $0.key) < ($1.key == "#" ? 1 : 0, $1.key) }
     }
 
     /// Nach Titel sortiert, auf Wunsch in Gruppen. Ein Hörbuch mit mehreren Quellen steht in jeder passenden Gruppe.

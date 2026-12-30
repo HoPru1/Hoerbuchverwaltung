@@ -38,8 +38,11 @@ Sie hat denselben Aufbau wie die App DigitalSpiele.
 
 ## Version
 
-Die Build-Nummer steigt bei jedem Build automatisch um eins. Sie steht unter „Einstellungen“ in Klammern hinter der
-Version, zum Beispiel „1.0 (12)“. Der Zählerstand liegt nur auf dem Mac in `.buildnummer`.
+- Die letzte Stelle der Version (etwa 1.0.12) steigt automatisch, sobald ein Build geänderten Code enthält.
+  Ohne Änderung bleibt sie gleich. Als Code zählen die Ordner `Hoerbuchverwaltung` und `Config`.
+- Die Nummern liegen auf dem Mac in `~/Library/Application Support/de.brettspielverwaltung.hoerbuecher/Versionen`.
+  Auf einem anderen Mac beginnt die Zählung bei `CURRENT_PROJECT_VERSION` neu; dort bei Bedarf den letzten Stand eintragen.
+- Die Stellen davor (`MARKETING_VERSION`) werden in Xcode von Hand geändert.
 
 ## iCloud-Sync
 
