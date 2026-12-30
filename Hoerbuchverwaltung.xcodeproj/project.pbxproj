@@ -94,7 +94,7 @@
 				A3B7C1D9E2F400000000001E /* Sources */,
 				A3B7C1D9E2F400000000001F /* Frameworks */,
 				A3B7C1D9E2F4000000000020 /* Resources */,
-				A3B7C1D9E2F4000000000044 /* Build-Nummer hochzählen */,
+				A3B7C1D9E2F4000000000044 /* Versionsnummer setzen */,
 			);
 			buildRules = (
 			);
@@ -180,7 +180,7 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		A3B7C1D9E2F4000000000044 /* Build-Nummer hochzählen */ = {
+		A3B7C1D9E2F4000000000044 /* Versionsnummer setzen */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
@@ -191,17 +191,16 @@
 			inputPaths = (
 				"$(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)",
 			);
-			name = "Build-Nummer hochzählen";
+			name = "Versionsnummer setzen";
 			outputFileListPaths = (
 			);
 			outputPaths = (
-				"$(SRCROOT)/.buildnummer",
 				"$(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)",
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/buildnummer.txt",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -e\n# Zählt bei jedem Build um eins hoch. Der Stand liegt lokal in .buildnummer (nicht in Git).\nSTAND=$(cat \"$SCRIPT_OUTPUT_FILE_0\" 2>/dev/null || true)\ncase \"$STAND\" in\n  ''|*[!0-9]*) STAND=$CURRENT_PROJECT_VERSION ;;\nesac\nNUMMER=$((STAND + 1))\nINHALT=$(plutil -replace CFBundleVersion -string \"$NUMMER\" -o - \"$SCRIPT_INPUT_FILE_0\" | plutil -convert xml1 -o - -)\necho \"$INHALT\" > \"$SCRIPT_INPUT_FILE_0\"\necho \"$NUMMER\" > \"$SCRIPT_OUTPUT_FILE_0\"\necho \"$NUMMER\" > \"$SCRIPT_OUTPUT_FILE_2\"\necho \"Build-Nummer: $NUMMER\"\n";
+			shellScript = "\"$SRCROOT/Skripte/versionsnummer.sh\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -240,7 +239,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_TESTABILITY = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_OPTIMIZATION_LEVEL = 0;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
@@ -262,7 +261,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				MARKETING_VERSION = 1.0;

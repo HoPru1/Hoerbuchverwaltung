@@ -130,6 +130,14 @@ struct CollectionTests {
         #expect(try books().grouped(by: nil).map(\.books.count) == [3])
     }
 
+    @Test func lettersIgnoreAccentsAndPutTheRestLast() throws {
+        for title in ["1984", "Ödland", "Anna", "oben", "ähnlich", "„Zitat“"] { add(title) }
+        let groups = try books().groupedByLetter()
+        #expect(groups.map(\.key) == ["A", "O", "#"])
+        #expect(groups[0].books.map(\.title) == ["ähnlich", "Anna"])
+        #expect(["", " ß", "Élan"].map(\.indexLetter) == ["#", "S", "E"])
+    }
+
     @Test func sourceFilterFindsBooksWithSeveralSources() throws {
         let audible = source("Audible"), local = source("Lokale Datei")
         add("A", sources: [audible, local])
